@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIOM 公理科技 — 为复杂系统构建确定性基础设施</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080A; --surface:#0E0F12; --ink:#FFFFFF; --accent:#FF6363;
+    --muted:rgba(255,255,255,.62); --hairline:rgba(255,255,255,.12);
+    --ease:cubic-bezier(.16,1,.3,1);
+    --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--accent);color:#07080A}
+  img{display:block;width:100%;height:auto}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 40px}
+  .hairline{height:1px;background:var(--hairline);border:0}
+
+  /* ---------- ambient spotlight (signature) ---------- */
+  #ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  #ambient .glow{position:absolute;left:50%;top:46%;width:100vw;height:100vw;transform:translate(-50%,-50%);will-change:transform}
+  #ambient .glow::before,#ambient .glow::after{content:'';position:absolute;inset:0;border-radius:50%}
+  #ambient .glow::before{background:radial-gradient(circle,rgba(255,99,99,.12) 0%,rgba(255,99,99,0) 62%)}
+  #ambient .glow::after{background:radial-gradient(circle,rgba(255,99,99,.07) 0%,rgba(255,99,99,0) 70%);transform:translate(7%,10%) scale(1.25)}
+  #ambient .ring{position:absolute;left:50%;top:50%;width:min(78vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.045);border-radius:50%}
+
+  /* ---------- nav ---------- */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding-top: 26px;
+    transition: padding .25s var(--ease), background .25s var(--ease), backdrop-filter .25s var(--ease);
+  }
+  header.scrolled {
+    padding-top: 12px;
+    background: rgba(7,8,10,.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:0 40px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.14em}
+  .brand .mark{width:15px;height:15px;border:2px solid var(--ink);border-radius:3px;position:relative}
+  .brand .mark::after{content:'';position:absolute;inset:3px;background:var(--accent);border-radius:1px}
+  .capsule{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:7px 8px 7px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .capsule a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 14px;border-radius:999px;transition:color .2s,background .2s}
+  .capsule a:hover{color:var(--ink)}
+  .capsule .cta{background:#E6E6E6;color:#2F3031;font-weight:500;padding:8px 18px}
+  .capsule .cta:hover{background:#fff;color:#2F3031}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 72px;isolation:isolate}
+  .hero-inner{position:relative;z-index:2;max-width:900px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .eyebrow .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent)}
+  .hero h1{font-family:var(--display);font-size:clamp(44px,7.4vw,88px);font-weight:600;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+  .hero h1 .line{display:block;overflow:hidden}
+  .hero h1 .line>span{display:block}
+  .hero .sub{margin:30px auto 0;max-width:540px;color:var(--muted);font-size:17px;line-height:1.75;text-wrap:pretty}
+  .hero-actions{display:flex;gap:14px;justify-content:center;margin-top:38px;flex-wrap:wrap}
+  .btn{border-radius:8px;padding:13px 26px;font-size:14px;font-weight:500;text-decoration:none;transition:transform .2s var(--ease),background .2s;display:inline-block}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-solid{background:#E6E6E6;color:#2F3031}
+  .btn-solid:hover{background:#fff}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--hairline)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.35)}
+
+  /* terminal (参数即文案) */
+  .terminal{margin:52px auto 0;max-width:560px;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--hairline);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.9;white-space:pre-wrap}
+  .terminal .bar{display:flex;gap:6px;margin-bottom:12px}
+  .terminal .bar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16);display:block}
+  .terminal .cmd{color:var(--ink)}
+  .terminal .cmd .p{color:var(--accent)}
+  .terminal .ok{color:var(--muted)}
+  .terminal .ok b{color:var(--ink);font-weight:500}
+  .cursor{display:inline-block;width:7px;height:14px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- capability strip ---------- */
+  .strip{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);margin-top:40px}
+  .strip .wrap{display:flex;flex-wrap:wrap;gap:0;align-items:center;justify-content:space-between;padding-top:30px;padding-bottom:30px}
+  .strip span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .strip span::before{content:'◆';color:var(--accent);font-size:8px;margin-right:10px;vertical-align:1px}
+
+  /* ---------- sections ---------- */
+  section{position:relative}
+  .sec{padding:132px 0}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:22px}
+  h2{font-family:var(--display);font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1.18;letter-spacing:-.025em;text-wrap:balance}
+  .lead{color:var(--muted);font-size:17px;line-height:1.8;max-width:560px;margin-top:22px;text-wrap:pretty}
+
+  .about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:76px;align-items:center}
+  .about-grid figure{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .about-grid figure img{filter:brightness(.55) saturate(.7);aspect-ratio:4/3;object-fit:cover}
+  .about-grid figure figcaption{position:absolute;left:16px;bottom:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+
+  .caps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+  .cap{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:28px 26px 32px;transition:border-color .2s}
+  .cap:hover{border-color:rgba(255,99,99,.45)}
+  .cap .num{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .cap .num i{width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.2);display:block;transition:background .2s}
+  .cap:hover .num i{background:var(--accent)}
+  .cap h3{font-family:var(--display);font-size:22px;font-weight:600;margin:22px 0 12px;letter-spacing:-.01em}
+  .cap p{color:var(--muted);font-size:14.5px;line-height:1.75}
+  .cap .ui{margin-top:22px;height:104px;border-radius:7px;background:#07080A;border:1px solid rgba(255,255,255,.07);padding:12px;font-family:var(--mono);font-size:10.5px;line-height:1.7;color:rgba(255,255,255,.5);overflow:hidden;white-space:pre-wrap}
+  .cap .ui .k{color:var(--accent)}
+  .cap .ui .v{color:rgba(255,255,255,.85)}
+
+  .infra-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:76px;align-items:center}
+  .infra-grid figure{border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .infra-grid figure img{filter:brightness(.5) saturate(.6);aspect-ratio:4/3;object-fit:cover}
+  .metrics{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--hairline)}
+  .metric{padding:20px 0;border-bottom:1px solid var(--hairline)}
+  .metric:nth-child(odd){padding-right:20px}
+  .metric:nth-child(even){padding-left:26px;border-left:1px solid var(--hairline)}
+  .metric .v{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:-.02em}
+  .metric .v em{font-style:normal;color:var(--accent)}
+  .metric .l{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  /* final CTA */
+  .final{text-align:center;padding:120px 0 130px;border-top:1px solid var(--hairline)}
+  .final h2{font-size:clamp(34px,5vw,58px)}
+  .final .sub{color:var(--muted);margin:22px auto 0;max-width:520px}
+  .final .btn{margin-top:34px}
+
+  footer{border-top:1px solid var(--hairline);padding:40px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9}
+  footer .sig{color:rgba(255,255,255,.85)}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(14px)}
+  .rv.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease)}
+
+  @media (max-width:900px){
+    .about-grid,.infra-grid{grid-template-columns:1fr;gap:36px}
+    .caps-grid{grid-template-columns:1fr}
+    .wrap,.nav{padding-left:24px;padding-right:24px}
+    .sec{padding:92px 0}
+  }
+  @media (max-width:560px){
+    .capsule a:not(.cta){display:none}
+    .capsule{padding-left:8px}
+    .hero h1{font-size:clamp(38px,11vw,56px)}
+    .strip .wrap{justify-content:center;gap:14px 22px}
+    .metrics{grid-template-columns:1fr}
+    .metric:nth-child(even){padding-left:0;border-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="brand"><span class="mark"></span>AXIOM</div>
+    <div class="capsule">
+      <a href="#about">关于</a>
+      <a href="#capability">能力</a>
+      <a href="#infra">基础设施</a>
+      <a href="#contact" class="cta">联系我们</a>
+    </div>
+  </nav>
+</header>
+
+<div class="hero">
+  <div id="ambient" aria-hidden="true">
+    <div class="ring"></div>
+    <div class="glow"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="eyebrow rv" id="rv-eyebrow"><span class="dot"></span>Deterministic infrastructure · since 2016</div>
+    <h1>
+      <span class="line"><span class="rv" id="rv-l1">构建确定性</span></span>
+      <span class="line"><span class="rv" id="rv-l2">的数字底座</span></span>
+    </h1>
+    <p class="sub rv" id="rv-sub">我们为复杂系统提供分布式架构、边缘计算与可观测性能力，让每一次部署都可预测、可回滚、可掌控。</p>
+    <div class="hero-actions rv" id="rv-actions">
+      <a href="#capability" class="btn btn-solid">探索我们的能力</a>
+      <a href="#contact" class="btn btn-ghost">联系团队 →</a>
+    </div>
+    <div class="terminal rv" id="rv-term" aria-label="系统终端演示">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div id="term-body"></div>
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="wrap rv">
+    <span>Distributed Systems</span>
+    <span>Edge Compute</span>
+    <span>Observability</span>
+    <span>Zero-downtime</span>
+  </div>
+</div>
+
+<section id="about" class="sec">
+  <div class="wrap about-grid">
+    <div class="rv">
+      <div class="kicker">01 / About</div>
+      <h2>复杂，不该等于不可控。</h2>
+      <p class="lead">AXIOM 成立于 2016 年，专注为工程团队构建可靠的基础设施。我们把分布式系统的复杂性封装成简单的接口，让开发者把精力留给真正重要的事——产品本身。</p>
+      <p class="lead" style="margin-top:16px;font-size:15px">从一次提交到全球节点生效，中间发生的一切都应该是透明的。</p>
+    </div>
+    <figure class="rv">
+      <img src="assets/img/city.jpg" alt="夜晚的城市天际线，象征连接全球的数字网络" width="1600" height="900">
+      <figcaption>Connected · always on</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="capability" class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div class="rv">
+      <div class="kicker">02 / Capabilities</div>
+      <h2>三层能力，一套底座。</h2>
+      <p class="lead">从底层调度到上层观测，覆盖系统运行的完整链路。</p>
+    </div>
+    <div class="caps-grid">
+      <div class="cap rv">
+        <div class="num">01 <i></i></div>
+        <h3>分布式系统</h3>
+        <p>把状态一致性、故障转移与弹性伸缩交给平台，业务只需描述意图。</p>
+        <div class="ui"><span class="k">$</span> axiom state sync<br><span class="v">✓ consensus reached</span><br><span class="v">✓ 3 replicas healthy</span><br><span class="k">latency</span>  p99 &lt; 12ms</div>
+      </div>
+      <div class="cap rv">
+        <div class="num">02 <i></i></div>
+        <h3>边缘计算</h3>
+        <p>将计算推向离用户最近的位置，全球节点一次部署、就近生效。</p>
+        <div class="ui"><span class="k">$</span> axiom edge deploy<br><span class="v">✓ propagated 28 regions</span><br><span class="v">✓ edge cache warm</span><br><span class="k">cold start</span>  ~ 0ms</div>
+      </div>
+      <div class="cap rv">
+        <div class="num">03 <i></i></div>
+        <h3>可观测性</h3>
+        <p>指标、日志与追踪默认打通，出问题时不用来回切换工具。</p>
+        <div class="ui"><span class="k">$</span> axiom trace --live<br><span class="v">● svc/api   healthy</span><br><span class="v">● svc/job   healthy</span><br><span class="k">alerts</span>   0 active</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="infra" class="sec" style="padding-top:40px">
+  <div class="wrap infra-grid">
+    <figure class="rv">
+      <img src="assets/img/infra.jpg" alt="数据中心内排列整齐的服务器机柜走廊" width="1600" height="900">
+    </figure>
+    <div class="rv">
+      <div class="kicker">03 / Infrastructure</div>
+      <h2>稳定，是可设计出来的。</h2>
+      <p class="lead">多可用区多活架构，配合自动化的灰度与回滚机制。我们把「不出事」当成一项可以工程化实现的目标，而不是运气。</p>
+      <div class="metrics">
+        <div class="metric"><div class="v">99.99<em>%</em></div><div class="l">服务可用性目标（SLO）</div></div>
+        <div class="metric"><div class="v">28</div><div class="l">全球边缘节点区域</div></div>
+        <div class="metric"><div class="v">&lt; 60<em>s</em></div><div class="l">全球配置生效时间</div></div>
+        <div class="metric"><div class="v">0</div><div class="l">部署停机窗口</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="final">
+  <div class="wrap rv">
+    <div class="kicker" style="justify-content:center;display:flex">04 / Get in touch</div>
+    <h2>让系统回到<br>可控的状态。</h2>
+    <p class="sub">告诉我们你正在解决的难题，我们会用工程的方式给出答案。</p>
+    <a href="mailto:hello@axiom.example" class="btn btn-solid">hello@axiom.example</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="sig">AXIOM · 为复杂系统构建确定性基础设施</div>
+      <div>虚构品牌 · 演示用途 · 非真实企业</div>
+    </div>
+    <div style="text-align:right">
+      <div>DRAG · 移动光标感受氛围光　SCROLL · 浏览能力</div>
+      <div> imagery: Wikimedia Commons (CC BY-SA)　<a href="#top">回到顶部 ↑</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var shot = new URLSearchParams(location.search).get('shot') === '1';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- terminal typing (参数即文案) --- */
+  var lines = [
+    {t:'cmd', s:'› axiom deploy --region=global'},
+    {t:'ok',  s:'  ✓ propagated to 28 regions'},
+    {t:'ok',  s:'  ✓ edge cache warm · rollback armed'},
+    {t:'ok',  s:'  → live in 54s · zero downtime'}
+  ];
+  var body = document.getElementById('term-body');
+  function makeLine(o){
+    var d = document.createElement('div');
+    if(o.t==='cmd'){ d.className='cmd'; var p=document.createElement('span'); p.className='p'; p.textContent=o.s.slice(0,1); d.appendChild(p); d.appendChild(document.createTextNode(o.s.slice(1))); }
+    else { d.className='ok'; d.textContent=o.s; }
+    return d;
+  }
+  function renderFull(){ lines.forEach(function(o){ body.appendChild(makeLine(o)); }); }
+  function typeSequence(){
+    if(shot || reduce){ renderFull(); return; }
+    var li=0, ci=0;
+    function step(){
+      if(li>=lines.length){ setTimeout(function(){ body.innerHTML=''; li=0;ci=0; step(); }, 2600); return; }
+      var o=lines[li];
+      if(ci===0){ body.appendChild(makeLine({t:o.t,s:''})); }
+      var el=body.lastChild;
+      if(ci<o.s.length){
+        if(o.t==='cmd' && ci===0){ el.textContent=o.s[0]; }
+        else { el.textContent += o.s[ci]; }
+        ci++; setTimeout(step, o.t==='cmd'?42:18);
+      } else { li++; ci=0; setTimeout(step, 260); }
+    }
+    step();
+  }
+  typeSequence();
+
+  /* --- reveal --- */
+  var rv = document.querySelectorAll('.rv');
+  function setIn(el){ el.classList.add('in'); }
+  if(shot){ rv.forEach(setIn); }
+  else {
+    var heroIds = ['rv-eyebrow','rv-l1','rv-l2','rv-sub','rv-actions','rv-term'];
+    heroIds.forEach(function(id,i){ var el=document.getElementById(id); if(el) setTimeout(function(){setIn(el);}, i===0?120:[120,260,380,540,660,820][i]); });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ setIn(e.target); io.unobserve(e.target); } });
+    },{threshold:.2});
+    rv.forEach(function(el){ if(el.id && el.id.indexOf('rv-')===0) return; io.observe(el); });
+  }
+
+  /* --- ambient spotlight --- */
+  if(!shot && !reduce && !window.matchMedia('(hover: none)').matches){
+    var glow=document.querySelector('#ambient .glow');
+    var ring=document.querySelector('#ambient .ring');
+    var tx=0,ty=0,cx=0,cy=0;
+    window.addEventListener('mousemove',function(e){
+      var nx=(e.clientX/window.innerWidth-0.5)*2;
+      var ny=(e.clientY/window.innerHeight-0.5)*2;
+      tx=nx*46; ty=ny*46;
+    },{passive:true});
+    (function loop(){
+      cx+=(tx-cx)*0.06; cy+=(ty-cy)*0.06;
+      glow.style.transform='translate(calc(-50% + '+cx+'px), calc(-50% + '+cy+'px))';
+      ring.style.transform='translate(calc(-50% + '+(cx*.4)+'px), calc(-50% + '+(cy*.4)+'px))';
+      requestAnimationFrame(loop);
+    })();
+  }
+})();
+
+const headerEl = document.querySelector('header');
+window.addEventListener('scroll', () => {
+  if(window.scrollY > 40){
+    headerEl.classList.add('scrolled');
+  }else{
+    headerEl.classList.remove('scrolled');
+  }
+});
+
+</script>
+</body>
+</html>
